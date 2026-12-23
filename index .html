@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAME MUNDA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d1b;color:#f5f7ff;font-family:Arial,sans-serif;text-align:center}
+header{padding:35px 12px;background:linear-gradient(135deg,#172554,#111827)}
+h1{font-size:clamp(36px,9vw,58px);margin:0;font-weight:900}h1 span{color:#38bdf8}
+header p{color:#cbd5e1}.wrap{width:min(950px,92%);margin:25px auto}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card,#game{background:#17233b;border:1px solid #3b4b68;border-radius:16px;padding:20px}
+.emoji{font-size:43px}.card p{color:#cbd5e1;min-height:35px}
+button{border:0;border-radius:10px;padding:12px 17px;margin:5px;background:linear-gradient(90deg,#0ea5e9,#8b5cf6);color:white;font-size:16px;font-weight:bold;cursor:pointer}
+#game{display:none;margin-top:22px}.board{display:grid;grid-template-columns:repeat(3,78px);justify-content:center;gap:7px}
+.cell{height:72px;font-size:30px;background:#334155}.choices{display:flex;justify-content:center;flex-wrap:wrap}
+input{padding:12px;font-size:18px;width:180px;border-radius:8px}
+.status{font-weight:bold;color:#34d399;min-height:26px}
+.memory{display:grid;grid-template-columns:repeat(4,60px);justify-content:center;gap:7px}.memory button{height:58px;padding:5px;font-size:23px}
+footer{color:#94a3b8;padding:25px}
+</style>
+</head>
+<body>
+<header><h1>GAME <span>MUNDA</span></h1><p>🎮 Play fun mini games for free!</p></header>
+<main class="wrap">
+<h2>Choose Your Game</h2>
+<div class="games">
+<div class="card"><div class="emoji">❌⭕</div><h3>Tic Tac Toe</h3><p>Play X and O with a friend.</p><button onclick="startTTT()">Play Now</button></div>
+<div class="card"><div class="emoji">✊✋✌️</div><h3>Rock Paper Scissors</h3><p>Beat the computer.</p><button onclick="startRPS()">Play Now</button></div>
+<div class="card"><div class="emoji">🧠</div><h3>Memory Match</h3><p>Find all matching pairs.</p><button onclick="startMemory()">Play Now</button></div>
+<div class="card"><div class="emoji">🔢</div><h3>Number Guess</h3><p>Guess the number from 1 to 100.</p><button onclick="startGuess()">Play Now</button></div>
+</div>
+<section id="game"><h2 id="title">Game</h2><div id="body"></div><button onclick="back()">⬅ Back to Games</button></section>
+</main><footer>© 2026 GAME MUNDA</footer>
+<script>
+const area=document.getElementById('game'),title=document.getElementById('title'),body=document.getElementById('body');
+function show(t,h){title.textContent=t;body.innerHTML=h;area.style.display='block';area.scrollIntoView({behavior:'smooth'});}
+function back(){area.style.display='none';document.querySelector('.games').scrollIntoView({behavior:'smooth'});}
+let cells=[],turn='X',finished=false;
+function startTTT(){cells=Array(9).fill('');turn='X';finished=false;show('Tic Tac Toe','<p id="status" class="status">Player X turn</p><div class="board" id="board"></div><button onclick="startTTT()">Restart</button>');for(let i=0;i<9;i++){let b=document.createElement('button');b.className='cell';b.onclick=()=>move(i,b);document.getElementById('board').appendChild(b);}}
+function move(i,b){if(finished||cells[i])return;cells[i]=turn;b.textContent=turn;let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];if(wins.some(w=>w.every(n=>cells[n]===turn))){document.getElementById('status').textContent='🎉 Player '+turn+' wins!';finished=true;}else if(cells.every(Boolean)){document.getElementById('status').textContent='Draw!';finished=true;}else{turn=turn==='X'?'O':'X';document.getElementById('status').textContent='Player '+turn+' turn';}}
+let score=0;
+function startRPS(){score=0;show('Rock Paper Scissors','<p>Choose your move:</p><div class="choices"><button onclick="playRPS(0)">✊ Rock</button><button onclick="playRPS(1)">✋ Paper</button><button onclick="playRPS(2)">✌️ Scissors</button></div><p id="status" class="status">Ready?</p><p id="score">Your wins: 0</p><button onclick="startRPS()">Reset</button>');}
+function playRPS(u){let c=Math.floor(Math.random()*3),names=['Rock','Paper','Scissors'];let result=u===c?'Draw!':(u-c+3)%3===1?'🎉 You win!':'Computer wins!';if(result.includes('You win'))score++;document.getElementById('status').textContent='You: '+names[u]+' | Computer: '+names[c]+' — '+result;document.getElementById('score').textContent='Your wins: '+score;}
+let first=null,lock=false,matches=0;
+function startMemory(){let symbols=['🍎','🚀','🐱','⚽','🌟','🎮','🍕','🎵'];let deck=[...symbols,...symbols].sort(()=>Math.random()-.5);first=null;lock=false;matches=0;show('Memory Match','<p id="status" class="status">Find matching pairs!</p><div class="memory" id="memory"></div><button onclick="startMemory()">New Game</button>');deck.forEach(s=>{let b=document.createElement('button');b.textContent='❔';b.dataset.s=s;b.onclick=()=>flip(b);document.getElementById('memory').appendChild(b);});}
+function flip(b){if(lock||b.dataset.done||b===first||b.textContent!=='❔')return;b.textContent=b.dataset.s;if(!first){first=b;return;}if(first.dataset.s===b.dataset.s){first.dataset.done='1';b.dataset.done='1';matches++;first=null;if(matches===8)document.getElementById('status').textContent='🎉 You found every pair!';}else{lock=true;let a=first;first=null;setTimeout(()=>{a.textContent='❔';b.textContent='❔';lock=false;},700);}}
+let secret=0,tries=0;
+function startGuess(){secret=1+Math.floor(Math.random()*100);tries=0;show('Number Guess','<p>Guess a number between 1 and 100.</p><input id="guess" type="number" min="1" max="100" placeholder="Your number"><br><button onclick="checkGuess()">Check</button><p id="status" class="status">Good luck!</p><p id="tries">Tries: 0</p><button onclick="startGuess()">New Number</button>');}
+function checkGuess(){let v=Number(document.getElementById('guess').value),s=document.getElementById('status');if(!Number.isInteger(v)||v<1||v>100){s.textContent='Enter a number from 1 to 100.';return;}tries++;document.getElementById('tries').textContent='Tries: '+tries;if(v===secret){s.textContent='🎉 Correct! You won in '+tries+' tries!';}else{s.textContent=v<secret?'Try a bigger number ⬆️':'Try a smaller number ⬇️';}}
+</script>
+</body></html>
